@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Avaliação Segura - Aula 1</title>
+    <style>
+        :root { --primary: #2c3e50; --secondary: #2980b9; --accent: #e74c3c; --success: #27ae60; --bg: #ecf0f1; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; margin: 0; user-select: none; -webkit-user-select: none; }
+        #quiz-container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.1); width: 100%; max-width: 850px; position: relative; z-index: 10; }
+        .blur-active { filter: blur(40px) grayscale(1); pointer-events: none; }
+        #watermark { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; display: none; opacity: 0.05; background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj48dGV4dCB4PSIxMCIgeT0iMTUwIiBmaWxsPSJibGFjayIgZm9udC1zaXplPSIyMCIgZm9udC1mYW1pbHk9IkFyaWFsIiB0cmFuc2Zvcm09InJvdGF0ZSgtNDUgMTAwIDEwMCkiPkFOV0ktSUEgWCBQUklOVDwvdGV4dD48L3N2Zz4="); }
+        #timer-container { width: 100%; height: 12px; background: #dfe6e9; border-radius: 6px; margin-bottom: 25px; display: none; overflow: hidden; border: 1px solid #ccc; }
+        #timer-bar { height: 100%; background: var(--success); width: 100%; transition: width 1s linear; }
+        .step { display: none; }
+        .step.active { display: block !important; }
+        .question-title { font-weight: bold; color: var(--primary); margin-bottom: 20px; display: block; font-size: 1.2rem; border-bottom: 2px solid #eee; padding-bottom: 10px;}
+        .options label { display: block; padding: 14px; background: #f8f9fa; border: 2px solid #dcdde1; border-radius: 8px; margin-bottom: 10px; cursor: pointer; }
+        #lockScreen { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: white; z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .score-value { font-size: 6rem; font-weight: bold; color: var(--accent); }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="watermark"></div>
+<div id="lockScreen">
+    <h1 style="color:var(--accent); font-size: 3rem; margin: 0;">🚨 TESTE ANULADO</h1>
+    <p style="font-size: 1.4rem; font-weight: bold;">Tentativa de consulta ou print detetada!</p>
+    <div class="score-value">0</div>
+    <button onclick="location.reload()" style="padding:15px 30px; background: #2c3e50; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold; margin-top:20px;">Pedir Nova Tentativa</button>
+</div>
+
+<div id="quiz-container">
+    <div id="timer-container"><div id="timer-bar"></div></div>
+
+    <div id="intro" class="step active">
+        <h1 style="text-align:center;">Avaliação Aula 1 - MODO SEGURO</h1>
+        <div style="background: #fff3cd; padding: 15px; border-radius: 8px; border-left: 6px solid #ffca28; margin-bottom: 20px;">
+            <strong>Regras:</strong> 45s por pergunta. Se saíres da página ou tentares tirar print, o teste anula com <strong>ZERO</strong>.
+        </div>
+        <input type="text" id="nome" placeholder="Escreve o teu Nome Completo" style="width:95%; padding:15px; margin-bottom:15px; font-size: 1rem; border: 1px solid #ccc; border-radius: 5px;">
+        <button type="button" onclick="iniciar()" style="width:100%; padding:20px; background:var(--success); color:white; font-weight:bold; border:none; border-radius:8px; cursor:pointer; font-size: 1.2rem;">INICIAR TESTE AGORA</button>
+    </div>
+
+    <form id="quizForm" onsubmit="return false;">
+        <div class="step" id="q1"><span class="question-title">1. O que distingue o Estado do Tempo do Clima?</span><div class="options"><label><input type="radio" name="r1" value="0"> Tempo longo, Clima curto.</label><label><input type="radio" name="r1" value="1"> Tempo momentâneo, Clima padrão de 30 anos.</label><label><input type="radio" name="r1" value="0"> São iguais.</label></div><button type="button" onclick="proxima(1)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q2"><span class="question-title">2. Qual a principal função da Climatologia?</span><div class="options"><label><input type="radio" name="r2" value="0"> Previsão diária.</label><label><input type="radio" name="r2" value="1"> Estudo de padrões a longo prazo.</label><label><input type="radio" name="r2" value="0"> Avisos imediatos.</label></div><button type="button" onclick="proxima(2)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q3"><span class="question-title">3. O que são Cartas Sinóticas?</span><div class="options"><label><input type="radio" name="r3" value="1"> Mapas com símbolos da atmosfera.</label><label><input type="radio" name="r3" value="0"> Satélites.</label><label><input type="radio" name="r3" value="0"> Relatos agrícolas.</label></div><button type="button" onclick="proxima(3)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q4"><span class="question-title">4. Qual destes é um ELEMENTO do clima?</span><div class="options"><label><input type="radio" name="r4" value="0"> Latitude.</label><label><input type="radio" name="r4" value="0"> Relevo.</label><label><input type="radio" name="r4" value="1"> Pressão Atmosférica.</label></div><button type="button" onclick="proxima(4)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q5"><span class="question-title">5. Que instrumento mede a Pressão Atmosférica?</span><div class="options"><label><input type="radio" name="r5" value="0"> Higrómetro.</label><label><input type="radio" name="r5" value="1"> Barómetro.</label><label><input type="radio" name="r5" value="0"> Anemómetro.</label></div><button type="button" onclick="proxima(5)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q6"><span class="question-title">6. O que é a Amplitude Térmica Anual?</span><div class="options"><label><input type="radio" name="r6" value="1"> Diferença entre mês mais quente e frio.</label><label><input type="radio" name="r6" value="0"> Soma anual.</label><label><input type="radio" name="r6" value="0"> Média equatorial.</label></div><button type="button" onclick="proxima(6)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q7"><span class="question-title">7. A unidade "mb" ou "hPa" mede:</span><div class="options"><label><input type="radio" name="r7" value="0"> Vento.</label><label><input type="radio" name="r7" value="1"> Pressão Atmosférica.</label><label><input type="radio" name="r7" value="0"> Humidade.</label></div><button type="button" onclick="proxima(7)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q8"><span class="question-title">8. Como se define Humidade Relativa?</span><div class="options"><label><input type="radio" name="r8" value="1"> Razão (%) entre vapor e capacidade máxima.</label><label><input type="radio" name="r8" value="0"> Gramas por m3.</label><label><input type="radio" name="r8" value="0"> Peso das nuvens.</label></div><button type="button" onclick="proxima(8)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q9"><span class="question-title">9. Qual ar retém mais vapor de água?</span><div class="options"><label><input type="radio" name="r9" value="1"> Ar Quente.</label><label><input type="radio" name="r9" value="0"> Ar Frio.</label><label><input type="radio" name="r9" value="0"> Ar Polar.</label></div><button type="button" onclick="proxima(9)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q10"><span class="question-title">10. O Heliógrafo mede:</span><div class="options"><label><input type="radio" name="r10" value="1"> Horas de insolação.</label><label><input type="radio" name="r10" value="0"> Vento.</label><label><input type="radio" name="r10" value="0"> Pressão.</label></div><button type="button" onclick="proxima(10)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q11"><span class="question-title">11. Unidade da Nebulosidade:</span><div class="options"><label><input type="radio" name="r11" value="1"> Décimos ou Oitavos.</label><label><input type="radio" name="r11" value="0"> Celsius.</label><label><input type="radio" name="r11" value="0"> Nós.</label></div><button type="button" onclick="proxima(11)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q12"><span class="question-title">12. Unidade da Precipitação:</span><div class="options"><label><input type="radio" name="r12" value="1"> Milímetros (mm).</label><label><input type="radio" name="r12" value="0"> Horas.</label><label><input type="radio" name="r12" value="0"> km/h.</label></div><button type="button" onclick="proxima(12)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q13"><span class="question-title">13. Qual destes é um FATOR climático?</span><div class="options"><label><input type="radio" name="r13" value="1"> Continentalidade.</label><label><input type="radio" name="r13" value="0"> Temperatura.</label><label><input type="radio" name="r13" value="0"> Vento.</label></div><button type="button" onclick="proxima(13)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q14"><span class="question-title">14. Humidade Relativa a 100% significa:</span><div class="options"><label><input type="radio" name="r14" value="1"> Ponto de saturação.</label><label><input type="radio" name="r14" value="0"> Ar seco.</label><label><input type="radio" name="r14" value="0"> Sol total.</label></div><button type="button" onclick="proxima(14)" style="float:right; padding:12px 25px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">Próxima >></button></div>
+        <div class="step" id="q15"><span class="question-title">15. A Meteorologia estuda a atmosfera na sua:</span><div class="options"><label><input type="radio" name="r15" value="1"> Espessura total.</label><label><input type="radio" name="r15" value="0"> Cor externa.</label><label><input type="radio" name="r15" value="0"> Órbita.</label></div><button type="button" onclick="finalizar()" style="float:right; padding:12px 25px; background:var(--success); color:white; border:none; border-radius:5px; font-weight:bold; cursor:pointer;">FINALIZAR</button></div>
+    </form>
+
+    <div id="resultado" class="step" style="text-align:center;">
+        <h2 style="color:var(--success)">Avaliação Concluída</h2>
+        <div id="resumoFinal" style="font-size: 1.2rem; margin-bottom: 10px;"></div>
+        <div class="score-value" id="notaFinal" style="color: var(--secondary); font-size: 5rem;">0</div>
+        <button onclick="gerarRelatorio()" style="padding:15px 30px; background:var(--success); color:white; border:none; border-radius:5px; cursor:pointer; font-weight:bold;">📥 Guardar Nota</button>
+    </div>
+</div>
+
+<script>
+    var tempoRestante = 45;
+    var timerInterval;
+    var currentQ = 1;
+    var totalQ = 15; 
+    var testeAtivo = false;
+
+    function iniciar() {
+        var nomeInput = document.getElementById('nome').value.trim();
+        if(nomeInput === "") { 
+            alert("Escreve o teu nome para começar!"); 
+            return; 
+        }
+        
+        // Esconde o intro e mostra a primeira pergunta
+        document.getElementById('intro').classList.remove('active');
+        document.getElementById('q1').classList.add('active');
+        document.getElementById('timer-container').style.display = 'block';
+        document.getElementById('watermark').style.display = 'block';
+        
+        testeAtivo = true;
+        startTimer();
+
+        // Sensores de Batota
+        window.onblur = function() { if(testeAtivo) acionarBloqueio(); };
+        document.addEventListener('visibilitychange', function() { 
+            if(document.hidden && testeAtivo) acionarBloqueio(); 
+        });
+    }
+
+    function startTimer() {
+        tempoRestante = 45;
+        document.getElementById('timer-bar').style.width = "100%";
+        clearInterval(timerInterval);
+        timerInterval = setInterval(function() {
+            tempoRestante--;
+            var percent = (tempoRestante / 45) * 100;
+            document.getElementById('timer-bar').style.width = percent + "%";
+            if(tempoRestante <= 0) { 
+                clearInterval(timerInterval); 
+                proxima(currentQ); 
+            }
+        }, 1000);
+    }
+
+    function proxima(n) {
+        document.getElementById('q' + n).classList.remove('active');
+        if(n < totalQ) {
+            currentQ++;
+            document.getElementById('q' + currentQ).classList.add('active');
+            startTimer();
+        } else {
+            finalizar();
+        }
+    }
+
+    function acionarBloqueio() {
+        testeAtivo = false;
+        clearInterval(timerInterval);
+        document.getElementById('quiz-container').classList.add('blur-active');
+        document.getElementById('lockScreen').style.display = 'flex';
+    }
+
+    function finalizar() {
+        testeAtivo = false;
+        clearInterval(timerInterval);
+        document.getElementById('timer-container').style.display = 'none';
+        
+        // Esconde a última pergunta
+        document.getElementById('q15').classList.remove('active');
+        
+        var certas = 0;
+        for(var i=1; i<=totalQ; i++) {
+            var r = document.querySelector('input[name="r'+i+'"]:checked');
+            if(r && r.value === "1") certas++;
+        }
+        var nota = Math.round((certas/totalQ)*100);
+        document.getElementById('notaFinal').innerText = nota;
+        document.getElementById('resumoFinal').innerHTML = "Aluno: <strong>" + document.getElementById('nome').value + "</strong>";
+        document.getElementById('resultado').classList.add('active');
+    }
+
+    function gerarRelatorio() {
+        var conteudo = "Aluno: " + document.getElementById('nome').value + "\nNota: " + document.getElementById('notaFinal').innerText + "/100";
+        var blob = new Blob([conteudo], {type: 'text/plain'});
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "Nota_" + document.getElementById('nome').value + ".txt";
+        a.click();
+    }
+</script>
+</body>
+</html>
